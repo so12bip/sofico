@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sofico — 3x3 Feature Grid</title>
+
+<!-- QRCode library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+  :root{
+    --accent:#ff9900;
+    --bg:#fdf6ec;
+    --card:#fff;
+    --muted:#666;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:system-ui,Segoe UI,Roboto,Arial;
+    background:var(--bg);
+    color:#222;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  header{
+    background:linear-gradient(90deg,var(--accent),#e67e22);
+    color:#fff;
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  header h1{margin:0;font-size:18px}
+  header .subtitle{opacity:0.9;font-size:13px}
+
+  main{padding:20px; max-width:1100px; margin:18px auto;}
+
+  /* 3x3 grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+  }
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid{grid-template-columns:1fr;} }
+
+  .tile{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .tile:hover{ transform:translateY(-6px); box-shadow:0 12px 28px rgba(0,0,0,0.12); }
+  .tile h3{margin:0;font-size:16px;color:var(--accent)}
+  .tile p{margin:0;color:var(--muted);font-size:13px}
+
+  /* modal */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,0.35); display:none; align-items:center; justify-content:center; z-index:9999;
+  }
+  .modal{
+    width:95%; max-width:900px; background:var(--card); border-radius:10px; padding:18px; box-shadow:0 6px 30px rgba(0,0,0,0.2);
+    max-height:86vh; overflow:auto;
+  }
+  .modal header{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:0; background:transparent; color:inherit}
+  .modal .close-btn{ background:var(--accent); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+
+  /* small controls */
+  .row{display:flex;gap:8px;align-items:center}
+  input[type=text], input[type=date], input[type=time], input[type=email], textarea, select {
+    width:100%; padding:8px; border-radius:6px; border:1px solid #ddd; font-size:14px;
+    background:#fff;
+  }
+  button { background:var(--accent); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; }
+  button.ghost{ background:transparent; color:var(--accent); border:1px solid rgba(0,0,0,0.06); }
+  small{ color:var(--muted) }
+
+  /* table simple */
+  table{ width:100%; border-collapse:collapse; margin-top:10px; }
+  th,td{ border:1px solid #eee; padding:8px; text-align:left; font-size:13px; }
+  th{ background:#faf1e6; color:var(--accent); }
+
+  /* gallery */
+  .gallery{ display:flex; gap:8px; flex-wrap:wrap }
+  .gallery img{ width:120px; height:90px; object-fit:cover; border-radius:6px; border:1px solid #eee; }
+
+  /* small helpers */
+  .muted{ color:var(--muted); font-size:13px; }
+  .flex{ display:flex; gap:8px; }
+  .space-between{ display:flex; justify-content:space-between; align-items:center }
+  .center{ text-align:center }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sofico — Fitur Cepat</h1>
+  <div class="subtitle">Klik kotak (3×3) untuk membuka fitur</div>
+</header>
+
+<main>
+  <div class="grid">
+    <div class="tile" data-feature="notes">
+      <h3>📝 Notes</h3>
+      <p>Buat catatan cepat, tersimpan otomatis.</p>
+    </div>
+
+    <div class="tile" data-feature="upload">
+      <h3>📁 Upload Gambar</h3>
+      <p>Unggah gambar (disimpan di browser).</p>
+    </div>
+
+    <div class="tile" data-feature="timeline">
+      <h3>📅 Timeline</h3>
+      <p>Milestone proyek — tambah / edit / hapus.</p>
+    </div>
+
+    <div class="tile" data-feature="keuangan">
+      <h3>📊 Keuangan Harian</h3>
+      <p>Tambah baris, hitung total, simpan CSV.</p>
+    </div>
+
+    <div class="tile" data-feature="checklist">
+      <h3>✅ Checklist</h3>
+      <p>Tambah tugas harian dengan kotak ceklis.</p>
+    </div>
+
+    <div class="tile" data-feature="qrcode">
+      <h3>🔳 QR Payment</h3>
+      <p>Generate QR sederhana untuk pembayaran.</p>
+    </div>
+
+    <div class="tile" data-feature="pomodoro">
+      <h3>⏱️ Pomodoro</h3>
+      <p>Timer kerja/istirahat (25/5 menit).</p>
+    </div>
+
+    <div class="tile" data-feature="gallery">
+      <h3>🖼️ Gallery</h3>
+      <p>Lihat semua gambar yang sudah diupload.</p>
+    </div>
+
+    <div class="tile" data-feature="settings">
+      <h3>⚙️ Settings</h3>
+      <p>Reset data, export/import semua data.</p>
+    </div>
+  </div>
+</main>
+
+<!-- modal -->
+<div id="backdrop" class="modal-backdrop" role="dialog" aria-hidden="true">
+  <div class="modal" role="document" aria-modal="true">
+    <header>
+      <div>
+        <h2 id="modalTitle">Fitur</h2>
+        <small id="modalSubtitle" class="muted">Deskripsi fitur</small>
+      </div>
+      <div class="space-between">
+        <button id="modalSave" class="ghost" style="display:none">Simpan</button>
+        <button id="modalClose" class="close-btn">Tutup</button>
+      </div>
+    </header>
+
+    <div id="modalBody" style="margin-top:12px;">
+      <!-- konten dinamis akan disuntik di sini -->
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Utilities & storage keys ---------- */
+const KEYS = {
+  NOTES: 'sofico_notes_v1',
+  UPLOADS: 'sofico_uploads_v1',
+  TIMELINE: 'sofico_timeline_v1',
+  KEUANGAN: 'sofico_keuangan_v1',
+  CHECKLIST: 'sofico_checklist_v1'
+};
+
+function $(sel, ctx=document){ return ctx.querySelector(sel); }
+function $all(sel, ctx=document){ return Array.from(ctx.querySelectorAll(sel)); }
+
+/* ---------- modal controls ---------- */
+const backdrop = $('#backdrop');
+const modalTitle = $('#modalTitle');
+const modalSubtitle = $('#modalSubtitle');
+const modalBody = $('#modalBody');
+const modalClose = $('#modalClose');
+const modalSave = $('#modalSave');
+
+document.querySelectorAll('.tile').forEach(tile=>{
+  tile.addEventListener('click', ()=> openFeature(tile.dataset.feature));
+});
+modalClose.addEventListener('click', closeModal);
+backdrop.addEventListener('click', (e)=> { if(e.target===backdrop) closeModal(); });
+
+function openModal(title, subtitle, bodyHtml, showSave=false, saveHandler=null){
+  modalTitle.textContent = title;
+  modalSubtitle.textContent = subtitle || '';
+  modalBody.innerHTML = '';
+  modalBody.appendChild(bodyHtml);
+  modalSave.style.display = showSave ? 'inline-block' : 'none';
+  if(saveHandler){
+    modalSave.onclick = ()=> saveHandler();
+  } else {
+    modalSave.onclick = null;
+  }
+  backdrop.style.display = 'flex';
+  backdrop.setAttribute('aria-hidden','false');
+}
+function closeModal(){
+  backdrop.style.display = 'none';
+  backdrop.setAttribute('aria-hidden','true');
+}
+
+/* ---------- Feature: Notes ---------- */
+function featureNotes(){
+  const container = document.createElement('div');
+  const ta = document.createElement('textarea');
+  ta.style.width='100%';
+  ta.style.height='220px';
+  ta.placeholder = 'Tulis catatanmu di sini...';
+  ta.value = localStorage.getItem(KEYS.NOTES) || '';
+  ta.addEventListener('input', ()=> localStorage.setItem(KEYS.NOTES, ta.value));
+  container.appendChild(ta);
+  const info = document.createElement('div');
+  info.className='muted';
+  info.style.marginTop='8px';
+  info.textContent = 'Disimpan otomatis (localStorage)';
+  container.appendChild(info);
+  return container;
+}
+
+/* ---------- Feature: Upload Gambar ---------- */
+function featureUpload(){
+  const div = document.createElement('div');
+
+  const input = document.createElement('input'); input.type='file'; input.accept='image/*';
+  const preview = document.createElement('div'); preview.style.marginTop='10px';
+  const gallery = document.createElement('div'); gallery.className='gallery'; gallery.style.marginTop='10px';
+
+  input.addEventListener('change', ()=>{
+    const f = input.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = e=>{
+      saveUpload(e.target.result, 'image');
+      renderUploads(gallery);
+    };
+    reader.readAsDataURL(f);
+  });
+
+  div.appendChild(input);
+  div.appendChild(preview);
+  div.appendChild(gallery);
+
+  // show existing
+  renderUploads(gallery);
+  return div;
+}
+function loadUploads(){ return JSON.parse(localStorage.getItem(KEYS.UPLOADS)||'[]'); }
+function saveUpload(dataURL, type='image'){
+  const arr = loadUploads();
+  arr.unshift({ id: Date.now()+Math.random(), type, data: dataURL });
+  // limit to 50 items to avoid huge localStorage
+  if(arr.length>50) arr.splice(50);
+  localStorage.setItem(KEYS.UPLOADS, JSON.stringify(arr));
+}
+function renderUploads(container){
+  const arr = loadUploads();
+  container.innerHTML = '';
+  arr.forEach(it=>{
+    const img = document.createElement('img');
+    img.src = it.data;
+    img.title = it.id;
+    img.addEventListener('click', ()=> {
+      // open preview modal
+      const big = document.createElement('div');
+      const i = document.createElement('img'); i.src = it.data; i.style.maxWidth='100%';
+      big.appendChild(i);
+      openModal('Preview Gambar','Klik tutup untuk kembali', big);
+    });
+    container.appendChild(img);
+  });
+}
+
+/* ---------- Feature: Timeline ---------- */
+function featureTimeline(){
+  const container = document.createElement('div');
+  const form = document.createElement('div');
+  form.className='row';
+  form.style.marginBottom='8px';
+
+  const title = document.createElement('input'); title.placeholder='Judul milestone';
+  const date = document.createElement('input'); date.type='date'; date.style.width='160px';
+  const addBtn = document.createElement('button'); addBtn.textContent='Tambah';
+  form.appendChild(title); form.appendChild(date); form.appendChild(addBtn);
+
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr><th>No</th><th>Judul</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody></tbody>`;
+
+  addBtn.addEventListener('click', ()=>{
+    if(!title.value) return alert('Isi judul');
+    const arr = loadTimeline();
+    arr.push({ id: Date.now()+Math.random(), title: title.value, date: date.value });
+    localStorage.setItem(KEYS.TIMELINE, JSON.stringify(arr));
+    title.value=''; date.value='';
+    renderTimeline(table.tBodies[0]);
+  });
+
+  container.appendChild(form);
+  container.appendChild(table);
+  renderTimeline(table.tBodies[0]);
+  return container;
+}
+function loadTimeline(){ return JSON.parse(localStorage.getItem(KEYS.TIMELINE)||'[]'); }
+function renderTimeline(tbody){
+  const arr = loadTimeline();
+  tbody.innerHTML = '';
+  arr.forEach((it, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${idx+1}</td>
+      <td contenteditable="true">${escapeHtml(it.title)}</td>
+      <td><input type="date" value="${it.date||''}" /></td>
+      <td><button class="ghost" data-id="${it.id}">Simpan</button> <button data-id="${it.id}" style="background:#e74c3c">Hapus</button></td>`;
+    // save & delete handlers
+    const saveBtn = tr.querySelector('button.ghost');
+    const delBtn = tr.querySelector('button[style]');
+    saveBtn.addEventListener('click', ()=>{
+      const newTitle = tr.cells[1].textContent.trim();
+      const newDate = tr.querySelector('input[type=date]').value;
+      const arr = loadTimeline();
+      const idx = arr.findIndex(x=>x.id==saveBtn.dataset.id);
+      if(idx>=0){ arr[idx].title=newTitle; arr[idx].date=newDate; localStorage.setItem(KEYS.TIMELINE, JSON.stringify(arr)); renderTimeline(tbody); }
+    });
+    delBtn.addEventListener('click', ()=>{
+      if(!confirm('Hapus milestone ini?')) return;
+      const arr = loadTimeline().filter(x=>x.id!=delBtn.dataset.id);
+      localStorage.setItem(KEYS.TIMELINE, JSON.stringify(arr)); renderTimeline(tbody);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+/* ---------- Feature: Keuangan ---------- */
+function featureKeuangan(){
+  const container = document.createElement('div');
+  const addBtn = document.createElement('button'); addBtn.textContent='➕ Tambah Baris';
+  const exportBtn = document.createElement('button'); exportBtn.textContent='Export CSV'; exportBtn.style.marginLeft='8px';
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr><th>Tanggal</th><th>Keterangan</th><th>Pemasukan</th><th>Pengeluaran</th><th>Aksi</th></tr></thead><tbody></tbody>`;
+  addBtn.addEventListener('click', ()=> {
+    addKeuanganRow(table.tBodies[0], {date:new Date().toISOString().slice(0,10), keterangan:'', in:'0', out:'0'});
+  });
+  exportBtn.addEventListener('click', ()=> exportKeuangan());
+  container.appendChild(addBtn); container.appendChild(exportBtn); container.appendChild(table);
+  renderKeuangan(table.tBodies[0]);
+  return container;
+}
+function loadKeuangan(){ return JSON.parse(localStorage.getItem(KEYS.KEUANGAN)||'[]'); }
+function saveKeuangan(arr){ localStorage.setItem(KEYS.KEUANGAN, JSON.stringify(arr)); }
+function renderKeuangan(tbody){
+  const arr = loadKeuangan();
+  tbody.innerHTML = '';
+  arr.forEach(row => addKeuanganRow(tbody, row));
+}
+function addKeuanganRow(tbody, data){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td contenteditable="true">${data.date||''}</td>
+                  <td contenteditable="true">${data.keterangan||''}</td>
+                  <td contenteditable="true">${data.in||'0'}</td>
+                  <td contenteditable="true">${data.out||'0'}</td>
+                  <td><button style="background:#e74c3c">Hapus</button></td>`;
+  tr.querySelector('button').addEventListener('click', ()=>{
+    if(!confirm('Hapus baris?')) return;
+    tr.remove(); persistKeuangan(tbody);
+  });
+  // on edit save
+  tr.addEventListener('input', ()=> persistKeuangan(tbody));
+  tbody.appendChild(tr);
+}
+function persistKeuangan(tbody){
+  const arr = Array.from(tbody.rows).map(r=>({
+    date: r.cells[0].textContent.trim(),
+    keterangan: r.cells[1].textContent.trim(),
+    in: r.cells[2].textContent.trim(),
+    out: r.cells[3].textContent.trim()
+  }));
+  saveKeuangan(arr);
+}
+function exportKeuangan(){
+  const arr = loadKeuangan();
+  const csv = [['Tanggal','Keterangan','Pemasukan','Pengeluaran'], ...arr.map(r=>[r.date,r.keterangan,r.in,r.out])];
+  const csvText = csv.map(row=>row.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvText],{type:'text/csv'}));
+  a.download = `keuangan_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Feature: Checklist ---------- */
+function featureChecklist(){
+  const container = document.createElement('div');
+  const input = document.createElement('input'); input.type='text'; input.placeholder='Tambah kegiatan lalu Enter...';
+  const list = document.createElement('div'); list.style.marginTop='10px';
+  input.addEventListener('keypress', (e)=>{ if(e.key==='Enter'){ addTask(input.value, list); input.value=''; }});
+  container.appendChild(input); container.appendChild(list);
+  renderTasks(list);
+  return container;
+}
+function loadTasks(){ return JSON.parse(localStorage.getItem(KEYS.CHECKLIST)||'[]'); }
+function saveTasks(arr){ localStorage.setItem(KEYS.CHECKLIST, JSON.stringify(arr)); }
+function addTask(text, list){
+  if(!text) return;
+  const arr = loadTasks();
+  arr.unshift({ id: Date.now()+Math.random(), text, done:false });
+  saveTasks(arr);
+  renderTasks(list);
+}
+function renderTasks(list){
+  const arr = loadTasks();
+  list.innerHTML = '';
+  arr.forEach(t=>{
+    const row = document.createElement('div'); row.className='flex'; row.style.marginBottom='6px';
+    const left = document.createElement('label'); left.className='flex';
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = t.done;
+    const span = document.createElement('span'); span.textContent = t.text; span.style.marginLeft='8px';
+    cb.addEventListener('change', ()=> { t.done = cb.checked; saveTasks(arr); renderTasks(list); });
+    left.appendChild(cb); left.appendChild(span);
+    const del = document.createElement('button'); del.textContent='Hapus'; del.style.background='#e74c3c';
+    del.addEventListener('click', ()=> { const filtered = loadTasks().filter(x=>x.id!==t.id); saveTasks(filtered); renderTasks(list); });
+    row.appendChild(left); row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+/* ---------- Feature: QRCode ---------- */
+function featureQR(){
+  const container = document.createElement('div');
+  const inp = document.createElement('input'); inp.type='text'; inp.placeholder='Masukkan teks/url/nominal...';
+  const gen = document.createElement('button'); gen.textContent='Generate QR';
+  const holder = document.createElement('div'); holder.style.marginTop='10px';
+  gen.addEventListener('click', ()=>{
+    holder.innerHTML=''; if(!inp.value) return alert('Masukkan teks terlebih dahulu');
+    const q = document.createElement('div'); holder.appendChild(q);
+    new QRCode(q, { text: inp.value, width:200, height:200 });
+  });
+  container.appendChild(inp); container.appendChild(gen); container.appendChild(holder);
+  return container;
+}
+
+/* ---------- Feature: Pomodoro ---------- */
+function featurePomodoro(){
+  const container = document.createElement('div');
+  const label = document.createElement('div'); label.className='center'; label.innerHTML='<strong id="pstate">Ready</strong>';
+  const timer = document.createElement('div'); timer.style.fontSize='32px'; timer.style.margin='10px 0'; timer.className='center'; timer.textContent='25:00';
+  const controls = document.createElement('div'); controls.className='flex';
+  const start = document.createElement('button'); start.textContent='Start';
+  const stop = document.createElement('button'); stop.textContent='Stop';
+  const reset = document.createElement('button'); reset.textContent='Reset';
+  controls.appendChild(start); controls.appendChild(stop); controls.appendChild(reset);
+  container.appendChild(label); container.appendChild(timer); container.appendChild(controls);
+
+  let seconds = 25*60; let interval=null;
+  function renderTime(){ const m = String(Math.floor(seconds/60)).padStart(2,'0'); const s = String(seconds%60).padStart(2,'0'); timer.textContent = `${m}:${s}`; }
+  start.addEventListener('click', ()=> {
+    if(interval) return;
+    interval = setInterval(()=> { if(seconds>0) seconds--; else { clearInterval(interval); interval=null; alert('Waktu selesai!'); } renderTime(); }, 1000);
+  });
+  stop.addEventListener('click', ()=> { clearInterval(interval); interval=null; });
+  reset.addEventListener('click', ()=> { clearInterval(interval); interval=null; seconds=25*60; renderTime(); });
+
+  return container;
+}
+
+/* ---------- Feature: Gallery (lihat uploads) ---------- */
+function featureGallery(){
+  const div = document.createElement('div');
+  const gallery = document.createElement('div'); gallery.className='gallery';
+  renderUploads(gallery);
+  div.appendChild(gallery);
+  return div;
+}
+
+/* ---------- Feature: Settings ---------- */
+function featureSettings(){
+  const div = document.createElement('div');
+  const info = document.createElement('div'); info.className='muted'; info.textContent='Berhati-hatilah: reset akan menghapus semua data yang tersimpan di browser (localStorage).';
+  const btnClear = document.createElement('button'); btnClear.textContent='Reset Semua Data'; btnClear.style.background='#e74c3c';
+  btnClear.addEventListener('click', ()=>{
+    if(!confirm('Yakin ingin menghapus semua data lokal?')) return;
+    Object.values(KEYS).forEach(k=> localStorage.removeItem(k));
+    alert('Semua data dihapus. Halaman akan dimuat ulang.');
+    location.reload();
+  });
+  const exportBtn = document.createElement('button'); exportBtn.textContent='Export Semua (JSON)'; exportBtn.style.marginLeft='8px';
+  exportBtn.addEventListener('click', ()=>{
+    const dump = {};
+    Object.values(KEYS).forEach(k=> dump[k] = localStorage.getItem(k));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dump,null,2)],{type:'application/json'}));
+    a.download = 'sofico-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  const importInput = document.createElement('input'); importInput.type='file'; importInput.accept='.json'; importInput.style.display='block'; importInput.style.marginTop='10px';
+  importInput.addEventListener('change', ()=>{
+    const f = importInput.files[0]; if(!f) return;
+    const r = new FileReader(); r.onload = e=>{
+      try{
+        const obj = JSON.parse(e.target.result);
+        // write back only keys we know
+        Object.keys(obj).forEach(k=> { if(Object.values(KEYS).includes(k)) localStorage.setItem(k, obj[k]); });
+        alert('Data diimport. Halaman akan dimuat ulang.'); location.reload();
+      }catch(err){ alert('File tidak valid'); }
+    }; r.readAsText(f);
+  });
+
+  div.appendChild(info); div.appendChild(btnClear); div.appendChild(exportBtn); div.appendChild(importInput);
+  return div;
+}
+
+/* ---------- Feature router ---------- */
+function openFeature(name){
+  switch(name){
+    case 'notes': openModal('Notes','Catatan singkat', featureNotes()); break;
+    case 'upload': openModal('Upload Gambar','Unggah gambar ke localStorage (terbatas)', featureUpload()); break;
+    case 'timeline': openModal('Timeline','Tambah milestone proyek', featureTimeline()); break;
+    case 'keuangan': openModal('Keuangan Harian','Tambah baris & export CSV', featureKeuangan()); break;
+    case 'checklist': openModal('Checklist Harian','Tambah kegiatan dengan kotak ceklis', featureChecklist()); break;
+    case 'qrcode': openModal('QR Generator','Buat QR dari teks/url', featureQR()); break;
+    case 'pomodoro': openModal('Pomodoro Timer','Timer kerja / istirahat sederhana', featurePomodoro()); break;
+    case 'gallery': openModal('Gallery','Semua gambar yang diupload', featureGallery()); break;
+    case 'settings': openModal('Settings','Export / Import / Reset', featureSettings()); break;
+    default: openModal('Fitur','Tidak tersedia', document.createTextNode('Belum ada konten')); break;
+  }
+}
+
+/* ---------- small helpers ---------- */
+function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+</script>
+
+</body>
+</html>
